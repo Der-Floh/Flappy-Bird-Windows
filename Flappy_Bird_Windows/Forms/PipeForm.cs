@@ -5,7 +5,7 @@ using Flappy_Bird_Windows.Repositories;
 namespace Flappy_Bird_Windows.Forms;
 
 internal sealed class PipeForm(GameConfig config, ISpriteRepository sprites, PipeEnd end, string taskbarSlot)
-    : GameObjectForm(config, taskbarSlot, sprites.GetIcon(end == PipeEnd.Top ? "pipe_top_icon" : "pipe_bottom_icon"), SpriteSize)
+    : GameObjectForm(config, taskbarSlot, sprites.GetIcon("pipe_bottom_icon"), SpriteSize)
 {
     public static readonly Size SpriteSize = new(124, 124);
 

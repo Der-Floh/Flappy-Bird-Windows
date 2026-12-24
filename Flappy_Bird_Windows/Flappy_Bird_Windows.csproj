@@ -27,7 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="Resources\*" Exclude="Resources\gameover.png;Resources\screenshot_*.png;Resources\social_preview.png;Resources\yellowbird_icon.png" LogicalName="%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Resources\*" Exclude="Resources\gameover.png;Resources\pipe_top_icon.ico;Resources\screenshot_*.png;Resources\social_preview.png;Resources\yellowbird_icon.png" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>
