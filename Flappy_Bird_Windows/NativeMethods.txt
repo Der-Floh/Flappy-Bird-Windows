@@ -1,0 +1,14 @@
+AdjustWindowRectEx
+BeginDeferWindowPos
+DeferWindowPos
+DwmFlush
+EndDeferWindowPos
+GetAsyncKeyState
+HWND_NOTOPMOST
+HWND_TOPMOST
+IDC_HAND
+LoadCursor
+PostMessage
+SetWindowPos
+WM_APP
+WM_MOUSEMOVE

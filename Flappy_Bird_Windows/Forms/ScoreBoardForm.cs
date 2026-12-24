@@ -1,58 +1,65 @@
-﻿using Flappy_Bird_Windows.Data.Config;
-
-using Microsoft.Extensions.Options;
+using Flappy_Bird_Windows.Configuration;
+using Flappy_Bird_Windows.Models;
+using Flappy_Bird_Windows.Repositories;
 
 namespace Flappy_Bird_Windows.Forms;
 
-public sealed partial class ScoreBoardForm : Form
+internal sealed class ScoreBoardForm : SpriteForm
 {
-    public int ScoreValue
+    private static readonly RectangleF MedalArea = new(55, 98, 106, 106);
+    private static readonly RectangleF NewBestArea = new(303, 146, 69, 35);
+    private static readonly RectangleF ScoreArea = new(244, 85, 228, 54);
+    private static readonly RectangleF BestScoreArea = new(244, 195, 228, 54);
+
+    private static readonly StringFormat RightAligned = new()
     {
-        get;
-        set
-        {
-            field = value;
-            CurrScoreLabel.Text = value.ToString();
-            UpdateScoreMedal();
-        }
+        Alignment = StringAlignment.Far,
+        LineAlignment = StringAlignment.Center,
+    };
+
+    private readonly ISpriteRepository _sprites;
+    private RoundResult _result = new(0, 0, false);
+
+    public ScoreBoardForm(GameConfig config, ISpriteRepository sprites)
+        : base(config, "GameOver", sprites.GetIcon("medal_icon"), sprites.GetSprite("score_board"), new Size(506, 285))
+    {
+        _sprites = sprites;
+        FormBorderStyle = FormBorderStyle.FixedSingle;
+        BackColor = Color.FromArgb(222, 216, 149);
+        ForeColor = Color.White;
+        Font = new Font(sprites.Font, 36);
     }
 
-    public int BestScoreValue { get; set { field = value; BestScoreLabel.Text = value.ToString(); } }
-
-    public ScoreBoardForm(IOptions<ProgramConfig> programOptions)
+    public void ShowResult(RoundResult result)
     {
-        InitializeComponent();
-
-        ScoreBoardPixelBox.Location = new Point(0, 0);
-        ScoreBoardPixelBox.Size = new Size(ClientSize.Width, ClientSize.Height);
-        TopMost = programOptions.Value.AlwaysOnTop;
-        BackColor = Color.FromArgb(255, 222, 216, 149);
-
-        CurrScoreLabel.Font = new Font(Program.Fonts.Families[0], CurrScoreLabel.Font.Size);
-        BestScoreLabel.Font = new Font(Program.Fonts.Families[0], BestScoreLabel.Font.Size);
-
-        NewPixelBox.Visible = false;
+        _result = result;
+        Invalidate();
+        Show();
     }
 
-    public void ShowNewBest() => NewPixelBox.Visible = true;
-
-    public void UpdateScoreMedal()
+    protected override void Draw(Graphics graphics)
     {
-        if (ScoreValue >= 40)
-            MedalPixelBox.Image = Properties.Resources.ResourceManager.GetObject("medal_platinum") as Bitmap;
-        else if (ScoreValue >= 30)
-            MedalPixelBox.Image = Properties.Resources.ResourceManager.GetObject("medal_gold") as Bitmap;
-        else if (ScoreValue >= 20)
-            MedalPixelBox.Image = Properties.Resources.ResourceManager.GetObject("medal_silver") as Bitmap;
-        else if (ScoreValue >= 10)
-            MedalPixelBox.Image = Properties.Resources.ResourceManager.GetObject("medal_bronze") as Bitmap;
-        else
-            MedalPixelBox.Image = Properties.Resources.ResourceManager.GetObject("medal_empty") as Bitmap;
+        base.Draw(graphics);
+        graphics.DrawImage(_sprites.GetSprite(GetMedal(_result.Score)), Dpi.ToPixels(MedalArea));
+        DrawScore(graphics, _result.Score, ScoreArea);
+        DrawScore(graphics, _result.BestScore, BestScoreArea);
+
+        if (_result.IsNewBest)
+            graphics.DrawImage(_sprites.GetSprite("text_new"), Dpi.ToPixels(NewBestArea));
     }
 
-    private void ScoreBoardForm_FormClosing(object sender, FormClosingEventArgs e)
+    private void DrawScore(Graphics graphics, int score, RectangleF area)
     {
-        e.Cancel = true;
-        Hide();
+        using var brush = new SolidBrush(ForeColor);
+        graphics.DrawString(score.ToString(), Font, brush, Dpi.ToPixels(area), RightAligned);
     }
+
+    private static string GetMedal(int score) => score switch
+    {
+        >= 40 => "medal_platinum",
+        >= 30 => "medal_gold",
+        >= 20 => "medal_silver",
+        >= 10 => "medal_bronze",
+        _ => "medal_empty",
+    };
 }

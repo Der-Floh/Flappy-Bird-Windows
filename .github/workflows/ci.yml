@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: Der-Floh/Der-Floh/.github/workflows/tool-ci.yml@v1
+    with:
+      project-path: Flappy_Bird_Windows/Flappy_Bird_Windows.csproj
+
+  test:
+    name: Test
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: Der-Floh/Der-Floh/.github/actions/setup-dotnet@v1
+
+      - name: Test
+        uses: Der-Floh/Der-Floh/.github/actions/dotnet-test@v1
+        with:
+          project-path: Flappy_Bird_Windows.Tests/Flappy_Bird_Windows.Tests.csproj
