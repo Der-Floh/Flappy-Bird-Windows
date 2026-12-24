@@ -7,8 +7,5 @@ internal abstract class ButtonForm : SpriteForm
 {
     protected ButtonForm(GameConfig config, ISpriteRepository sprites, string sprite)
         : base(config, "Buttons", sprites.GetIcon("button_icon"), sprites.GetSprite(sprite), new Size(222, 83))
-    {
-        BackColor = Color.FromArgb(85, 48, 0);
-        Cursor = Cursors.Hand;
-    }
+        => BackColor = Color.FromArgb(85, 48, 0);
 }

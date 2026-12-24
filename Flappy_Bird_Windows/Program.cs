@@ -1,5 +1,7 @@
 using System.Diagnostics;
 
+using Flappy_Bird_Windows.Forms;
+
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Flappy_Bird_Windows;
@@ -13,6 +15,7 @@ internal static class Program
 
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
+        Application.AddMessageFilter(new HandCursorFilter());
 
         using var services = new ServiceCollection()
             .AddRepositories()
