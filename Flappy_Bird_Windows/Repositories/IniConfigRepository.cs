@@ -6,29 +6,21 @@ using SharpConfig;
 
 namespace Flappy_Bird_Windows.Repositories;
 
-internal sealed class IniConfigRepository : IConfigRepository
+internal sealed class IniConfigRepository(GameFolders folders) : IConfigRepository
 {
     private const string FileName = "config.ini";
 
-    private readonly GameFolders _folders;
-    private readonly string _programPath;
-    private readonly string _userDataPath;
+    private readonly string _path = Path.Combine(folders.UserData, FileName);
+    private readonly string _version1Path = Path.Combine(folders.Program, FileName);
 
-    public IniConfigRepository(GameFolders folders)
-    {
-        SharpConfig.Configuration.PreferredCommentChar = ';';
-
-        _folders = folders;
-        _programPath = Path.Combine(folders.Program, FileName);
-        _userDataPath = Path.Combine(folders.UserData, FileName);
-    }
+    static IniConfigRepository() => SharpConfig.Configuration.PreferredCommentChar = ';';
 
     public ConfigLoadResult Load()
     {
         var config = new GameConfig();
         try
         {
-            var path = FindLatestFile();
+            var path = new[] { _path, _version1Path }.FirstOrDefault(File.Exists);
             var problems = path is null ? [] : ReadInto(config, SharpConfig.Configuration.LoadFromFile(path));
             return new(config, problems);
         }
@@ -40,22 +32,9 @@ internal sealed class IniConfigRepository : IConfigRepository
 
     public void Save(GameConfig config)
     {
-        var ini = CreateIni(config);
-        try
-        {
-            ini.SaveToFile(_programPath);
-        }
-        catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
-        {
-            Directory.CreateDirectory(_folders.UserData);
-            ini.SaveToFile(_userDataPath);
-        }
+        Directory.CreateDirectory(folders.UserData);
+        CreateIni(config).SaveToFile(_path);
     }
-
-    private string? FindLatestFile() => new[] { _programPath, _userDataPath }
-        .Where(File.Exists)
-        .OrderByDescending(File.GetLastWriteTimeUtc)
-        .FirstOrDefault();
 
     private static List<string> ReadInto(GameConfig config, SharpConfig.Configuration ini)
     {

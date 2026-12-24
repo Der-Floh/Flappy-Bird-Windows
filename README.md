@@ -21,7 +21,7 @@ Feel free to drag the windows around. Shrink and grow. It just works.
 3. Start the Game
 
 ## Configuration
-You can change the config during the game start screen. When you do a `config.ini` file is created next to the game exe. If that folder is read-only the file is saved in `%AppData%\Flappy Bird Windows` instead.
+You can change the config during the game start screen. When you do a `config.ini` file is created in `%AppData%\Flappy Bird Windows`. Until then the game uses the `config.ini` of an older version if there is one next to the game exe.
 
 ![screenshot_options.png](https://github.com/Der-Floh/Flappy-Bird-Windows/blob/master/Flappy_Bird_Windows/Resources/screenshot_options.png?raw=true)
 

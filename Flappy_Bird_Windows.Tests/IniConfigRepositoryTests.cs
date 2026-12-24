@@ -50,7 +50,7 @@ public sealed class IniConfigRepositoryTests : IDisposable
     [Fact]
     public void ReadsCommentsBehindValues()
     {
-        File.WriteAllText(ProgramFile, "[controls]\nPlayer1=Up         ; any key\n[gameplay]\nPipeGapMin=-20   ; any number\n");
+        WriteUserFile("[controls]\nPlayer1=Up         ; any key\n[gameplay]\nPipeGapMin=-20   ; any number\n");
 
         var (config, problems) = _repository.Load();
 
@@ -61,7 +61,7 @@ public sealed class IniConfigRepositoryTests : IDisposable
     [Fact]
     public void ReportsInvalidValuesAndKeepsTheOthers()
     {
-        File.WriteAllText(ProgramFile, "[controls]\nPlayer1=Spcae\n[gameplay]\nBirdGravity=heavy\nPipeGapMin=300\n");
+        WriteUserFile("[controls]\nPlayer1=Spcae\n[gameplay]\nBirdGravity=heavy\nPipeGapMin=300\n");
 
         var (config, problems) = _repository.Load();
 
@@ -72,7 +72,7 @@ public sealed class IniConfigRepositoryTests : IDisposable
     [Fact]
     public void ReportsValuesInBracesAsInvalid()
     {
-        File.WriteAllText(ProgramFile, "[controls]\nPlayer1={Space}\nPlayer2=W\n");
+        WriteUserFile("[controls]\nPlayer1={Space}\nPlayer2=W\n");
 
         var (config, problems) = _repository.Load();
 
@@ -86,7 +86,7 @@ public sealed class IniConfigRepositoryTests : IDisposable
     [InlineData("[gameplay]\nBirdGravity\n")]
     public void ReportsUnreadableFiles(string content)
     {
-        File.WriteAllText(ProgramFile, content);
+        WriteUserFile(content);
 
         var (config, problems) = _repository.Load();
 
@@ -107,35 +107,26 @@ public sealed class IniConfigRepositoryTests : IDisposable
     }
 
     [Fact]
-    public void SavesToTheUserFolderWhenTheProgramFolderIsNotWritable()
+    public void SavesOnlyToTheUserFolder()
     {
-        Directory.CreateDirectory(ProgramFile);
-
-        _repository.Save(new GameConfig { PipeGapMin = 400 });
+        _repository.Save(new GameConfig());
 
         Assert.True(File.Exists(UserFile));
-        Assert.Equal(400, _repository.Load().Config.PipeGapMin);
+        Assert.False(File.Exists(ProgramFile));
     }
 
     [Fact]
-    public void SavesToTheUserFolderWhenTheProgramFileIsLocked()
+    public void PrefersTheUserFileOverTheOneOfVersion1()
     {
-        using (File.Open(ProgramFile, FileMode.Create, FileAccess.Write, FileShare.None))
-            _repository.Save(new GameConfig { PipeGapMin = 400 });
+        _repository.Save(new GameConfig { PipeGapMin = 400 });
+        File.WriteAllText(ProgramFile, "[gameplay]\nPipeGapMin=300\n");
 
-        Assert.True(File.Exists(UserFile));
+        Assert.Equal(400, _repository.Load().Config.PipeGapMin);
     }
 
-    [Theory]
-    [InlineData(1, 300)]
-    [InlineData(-1, 400)]
-    public void LoadsTheMostRecentlySavedFile(int programFileAgeDifferenceInDays, int expected)
+    private void WriteUserFile(string content)
     {
         Directory.CreateDirectory(_temporary.Folders.UserData);
-        File.WriteAllText(ProgramFile, "[gameplay]\nPipeGapMin=300\n");
-        File.WriteAllText(UserFile, "[gameplay]\nPipeGapMin=400\n");
-        File.SetLastWriteTimeUtc(ProgramFile, File.GetLastWriteTimeUtc(UserFile).AddDays(programFileAgeDifferenceInDays));
-
-        Assert.Equal(expected, _repository.Load().Config.PipeGapMin);
+        File.WriteAllText(UserFile, content);
     }
 }
