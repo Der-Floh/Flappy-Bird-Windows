@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="Flappy_Bird_Windows/Flappy_Bird_Windows.csproj" />
+  <Project Path="Flappy_Bird_Windows.Tests/Flappy_Bird_Windows.Tests.csproj" />
 </Solution>
