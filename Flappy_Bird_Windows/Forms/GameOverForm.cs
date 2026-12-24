@@ -1,31 +1,11 @@
-﻿using Flappy_Bird_Windows.Data.Config;
-
-using Microsoft.Extensions.Options;
+using Flappy_Bird_Windows.Configuration;
+using Flappy_Bird_Windows.Repositories;
 
 namespace Flappy_Bird_Windows.Forms;
 
-public sealed partial class GameOverForm : Form
+internal sealed class GameOverForm : SpriteForm
 {
-    public event EventHandler? RestartEvent;
-
-    public GameOverForm(IOptions<ProgramConfig> programOptions)
-    {
-        InitializeComponent();
-
-        GameOverPixelBox.Location = new Point(0, 0);
-        GameOverPixelBox.Size = new Size(ClientSize.Width, ClientSize.Height);
-        TopMost = programOptions.Value.AlwaysOnTop;
-        BackColor = Color.FromArgb(255, 234, 252, 219);
-    }
-
-    private void RestartButton_Click(object sender, EventArgs e)
-    {
-        RestartEvent?.Invoke(this, EventArgs.Empty);
-    }
-
-    private void GameOverForm_FormClosing(object sender, FormClosingEventArgs e)
-    {
-        e.Cancel = true;
-        Hide();
-    }
+    public GameOverForm(GameConfig config, ISpriteRepository sprites)
+        : base(config, "GameOver", sprites.GetIcon("medal_icon"), sprites.GetSprite("text_game_over"), new Size(508, 104))
+        => BackColor = Color.FromArgb(234, 252, 219);
 }

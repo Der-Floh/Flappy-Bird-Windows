@@ -1,37 +1,28 @@
-﻿using Flappy_Bird_Windows.Data.Config;
-
-using Microsoft.Extensions.Options;
+using Flappy_Bird_Windows.Configuration;
+using Flappy_Bird_Windows.Repositories;
+using Flappy_Bird_Windows.Services;
 
 namespace Flappy_Bird_Windows.Forms;
 
-public sealed partial class ScoreForm : Form
+internal sealed class ScoreForm : GameForm
 {
-    public int ScoreValue { get; set { field = value; UpdateScore(); } }
-
-    public ScoreForm(IOptions<ProgramConfig> programOptions)
+    private static readonly StringFormat Centered = new()
     {
-        InitializeComponent();
+        Alignment = StringAlignment.Center,
+        LineAlignment = StringAlignment.Center,
+    };
 
-        ScoreLabel.Location = new Point(0, 0);
-        ScoreLabel.Size = new Size(ClientSize.Width, ClientSize.Height);
-        TopMost = programOptions.Value.AlwaysOnTop;
+    private readonly IScoreService _scores;
 
-        ScoreLabel.Font = new Font(Program.Fonts.Families[0], ScoreLabel.Font.Size);
+    public ScoreForm(GameConfig config, ISpriteRepository sprites, IScoreService scores)
+        : base(config, "Score", sprites.GetIcon("medal_icon"), new Size(120, 52))
+    {
+        Text = "Score";
+        Font = new Font(sprites.Font, 28);
+        _scores = scores;
+        _scores.Changed += (_, _) => Refresh();
     }
 
-    public void UpdateScore()
-    {
-        if (InvokeRequired)
-        {
-            BeginInvoke(new Action(UpdateScore));
-            return;
-        }
-        ScoreLabel.Text = ScoreValue.ToString();
-    }
-
-    private void ScoreForm_FormClosing(object sender, FormClosingEventArgs e)
-    {
-        e.Cancel = true;
-        Hide();
-    }
+    protected override void Draw(Graphics graphics)
+        => graphics.DrawString(_scores.Current.ToString(), Font, SystemBrushes.ControlText, ClientRectangle, Centered);
 }
