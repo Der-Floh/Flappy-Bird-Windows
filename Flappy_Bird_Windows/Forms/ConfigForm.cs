@@ -26,6 +26,7 @@ internal sealed class ConfigForm : Form
         Font = SystemFonts.MessageBoxFont;
         StartPosition = FormStartPosition.CenterScreen;
         ClientSize = Dpi.ToPixels(new Size(520, 720));
+        Height = Math.Min(Height, Screen.PrimaryScreen.WorkingArea.Height);
 
         _grid = new PropertyGrid
         {
