@@ -1,0 +1,21 @@
+name: Build
+
+on: push
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - run: dotnet test --configuration Release
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Flappy_Bird_Windows
+          path: Flappy_Bird_Windows/bin/Release/net48/Flappy_Bird_Windows.exe
+          if-no-files-found: error
